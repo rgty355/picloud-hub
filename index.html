@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Referrer-Policy" content="no-referrer" />
   <title>PiCloud Hub V20 — Console Serveur Raspberry Pi 3B</title>
   <style>
     :root {
@@ -43,7 +44,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-  .ambient-canvas {
+    .ambient-canvas {
       position: fixed;
       inset: 0;
       z-index: 0;
@@ -52,7 +53,6 @@
       background: linear-gradient(180deg, #050811 0%, #080d1b 100%);
     }
 
-    /* Grille technique cyber-cloud très légère */
     .ambient-canvas::before {
       content: "";
       position: absolute;
@@ -218,6 +218,39 @@
       font-size: 12px;
     }
 
+    .disk-auth-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .disk-auth-banner.disk-ok {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .disk-auth-banner.disk-fallback {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    .disk-auth-banner.disk-offline {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
     .input-label-row {
       display: flex;
       justify-content: space-between;
@@ -260,13 +293,13 @@
     .pin-dots-bar {
       display: flex;
       justify-content: center;
-      gap: 16px;
-      margin: 14px 0 8px;
+      gap: 12px;
+      margin: 12px 0 8px;
     }
 
     .pin-dot {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.24);
       transition: transform 0.16s var(--spring), background 0.16s, border-color 0.16s;
@@ -283,7 +316,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
-      margin: 12px 0 14px;
+      margin: 10px 0 14px;
     }
 
     .kp-key {
@@ -864,8 +897,9 @@
     }
     .mini-btn:hover { background: rgba(56, 189, 248, 0.18); color: #fff; }
     .mini-btn.danger:hover { background: rgba(244, 63, 94, 0.22); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
-        /* ==========================================================================
-       ONGLET RÉSEAU & DÉBIT — ANIMATIONS STYLE DASHBOARD V35
+
+    /* ==========================================================================
+       ONGLET RÉSEAU & DÉBIT
        ========================================================================== */
     @keyframes v35TitleSweep {
       0% { clip-path: inset(0 100% 0 0); opacity: 0; transform: translate3d(-14px, 0, 0); }
@@ -899,17 +933,8 @@
       align-items: stretch;
     }
 
-    .net-left-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .net-kpi-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
+    .net-left-col { display: flex; flex-direction: column; gap: 16px; }
+    .net-kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 
     .net-kpi-card {
       background: var(--bg-card);
@@ -959,11 +984,7 @@
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .net-nodes-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
+    .net-nodes-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 
     .net-node-card {
       background: var(--bg-card);
@@ -1104,12 +1125,12 @@
             </div>
             <div>
               <div style="font-size:19px;font-weight:800;letter-spacing:-0.01em;">PiCloud Hub V20</div>
-              <div style="font-size:12px;color:var(--accent-sky);font-family:var(--font-mono);">Console Cloud Personnel • API Réelle</div>
+              <div style="font-size:12px;color:var(--accent-sky);font-family:var(--font-mono);">Console Cloud Personnel • Sécurisée</div>
             </div>
           </div>
 
           <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;margin-bottom:18px;">
-            Console connectée en direct à ton <strong>Raspberry Pi 3B</strong> via tunnel HTTPS Tailscale, prête pour le montage des disques <strong>1,5 To</strong> et <strong>320 Go</strong> ainsi que tes <strong>Skills IA</strong>.
+            Authentification vérifiée directement par ton <strong>Raspberry Pi 3B</strong> : clé matérielle sur les disques durs ou code de secours automatique si les disques sont déconnectés.
           </p>
 
           <div class="spec-list">
@@ -1119,10 +1140,14 @@
             <div class="spec-item"><span>Tunnel HTTPS</span><strong>raspberrypi.tail73c64a.ts.net</strong></div>
           </div>
         </div>
-
       </div>
 
       <div class="lock-right">
+        <div id="disk-auth-banner" class="disk-auth-banner">
+          <span id="disk-auth-text">Vérification des disques en cours...</span>
+          <button type="button" class="mini-btn" onclick="checkDiskAuthState()">↻</button>
+        </div>
+
         <div style="margin-bottom:14px;">
           <div class="input-label-row">
             <span>Hôte API Raspberry Pi</span>
@@ -1131,23 +1156,24 @@
               <button type="button" onclick="setTargetHost('http://raspberrypi.local:8000')">LAN Local</button>
             </span>
           </div>
-          <input id="lock-host-input" class="ctrl-input" type="text" value="https://raspberrypi.tail73c64a.ts.net" />
+          <input id="lock-host-input" class="ctrl-input" type="text" value="https://raspberrypi.tail73c64a.ts.net" onchange="checkDiskAuthState()" />
         </div>
 
         <div>
           <div class="input-label-row">
-            <span>Code d'accès Raspberry Pi 3</span>
+            <span>Code d'accès (4 à 6 chiffres)</span>
             <span id="lock-error-msg" style="color:var(--accent-rose);font-weight:700;"></span>
           </div>
-          <input id="pin-text-input" class="ctrl-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:10px;font-size:18px;" />
+          <input id="pin-text-input" class="ctrl-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="•••••" style="text-align:center;letter-spacing:10px;font-size:18px;" readonly />
 
           <div class="pin-dots-bar" id="pin-dots-bar">
             <span class="pin-dot"></span>
             <span class="pin-dot"></span>
             <span class="pin-dot"></span>
             <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
           </div>
-
 
           <div class="compact-keypad">
             <button type="button" class="kp-key" onclick="appendPin('1')">1</button>
@@ -1164,7 +1190,7 @@
             <button type="button" class="kp-key muted" onclick="popPin()">⌫</button>
           </div>
 
-          <button type="button" class="btn-primary-gradient" onclick="submitUnlock()">Accéder au Dashboard Cloud →</button>
+          <button type="button" id="unlock-btn" class="btn-primary-gradient" onclick="submitUnlock()">Accéder au Dashboard Cloud →</button>
         </div>
       </div>
     </div>
@@ -1236,7 +1262,7 @@
             <span class="kbd-tag sb-label">Alt+3</span>
           </button>
 
-                    <button type="button" class="nav-item" data-tab="network" data-tip="Débit & Latence (Alt+4)" onclick="switchTab('network', 3)">
+          <button type="button" class="nav-item" data-tab="network" data-tip="Débit & Latence (Alt+4)" onclick="switchTab('network', 3)">
             <span class="nav-item-left">
               <span class="box-44" style="width:42px;height:42px;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1292,7 +1318,6 @@
            ==================================================================== -->
       <section id="view-cloud" class="view-section">
         <div class="cloud-banner-bar">
-          <!-- Disque Principal 1,5 To -->
           <div id="drive-card-main" class="drive-banner-card active" onclick="selectDrive('main')">
             <div class="drive-banner-top">
               <div>
@@ -1308,7 +1333,6 @@
             </div>
           </div>
 
-          <!-- Disque Sauvegarde 320 Go -->
           <div id="drive-card-backup" class="drive-banner-card" onclick="selectDrive('backup')">
             <div class="drive-banner-top">
               <div>
@@ -1324,7 +1348,6 @@
             </div>
           </div>
 
-          <!-- Dropzone -->
           <div id="dropzone-box" class="dropzone-compact" onclick="document.getElementById('file-picker').click()">
             <div style="font-size:22px;flex-shrink:0;">⬆️</div>
             <div>
@@ -1335,7 +1358,6 @@
           </div>
         </div>
 
-        <!-- Explorateur pleine largeur -->
         <div class="explorer-full-card">
           <div class="explorer-toolbar">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1473,19 +1495,19 @@
           </div>
 
           <div class="panel-card">
-            <div style="font-weight:800;font-size:15.5px;margin-bottom:14px;">Sécurité &amp; Code PIN d'accès</div>
+            <div style="font-weight:800;font-size:15.5px;margin-bottom:14px;">Code d'accès enregistré sur les Disques</div>
             <div class="field-stack">
-              <label>Nouveau Code PIN (4 chiffres)</label>
-              <input id="set-new-pin" class="ctrl-input" type="password" inputmode="numeric" maxlength="4" placeholder="Ex: 1234" />
+              <label>Nouveau Code (4 à 6 chiffres, écrit dans .picloud_secret)</label>
+              <input id="set-new-pin" class="ctrl-input" type="password" inputmode="numeric" maxlength="6" placeholder="Ex: 06220" />
             </div>
-            <button type="button" class="btn-tool primary" onclick="changePin()">Mettre à jour le code PIN</button>
+            <button type="button" class="btn-tool primary" onclick="changePin()">Mettre à jour sur les disques</button>
           </div>
 
           <div class="panel-card">
             <div style="font-weight:800;font-size:15.5px;margin-bottom:10px;">État des Points de Montage &amp; Rsync</div>
             <div id="mount-status-list" style="font-size:12.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:12px;">
-              • <code>/mnt/cloud_main</code> : --<br/>
-              • <code>/mnt/cloud_backup</code> : --
+- <code>/mnt/cloud_main</code> : --<br/>
+- <code>/mnt/cloud_backup</code> : --
             </div>
             <button type="button" class="btn-tool primary" onclick="triggerRsync()">Lancer synchronisation 1,5 To → 320 Go</button>
           </div>
@@ -1500,7 +1522,8 @@
               <button type="button" class="btn-tool btn-danger" onclick="openPowerConfirm('poweroff')">Éteindre proprement (poweroff)</button>
             </div>
           </div>
-                  <div class="panel-card" style="grid-column: 1 / -1; cursor: pointer; border-color: rgba(129, 140, 248, 0.32);" onclick="openSdModal()">
+
+          <div class="panel-card" style="grid-column: 1 / -1; cursor: pointer; border-color: rgba(129, 140, 248, 0.32);" onclick="openSdModal()">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
               <div>
                 <div style="font-weight:800;font-size:15.5px;">Stockage Interne Raspberry Pi (Carte microSD)</div>
@@ -1516,11 +1539,11 @@
               <strong id="set-sd-free" style="color:#a5b4fc;">-- libres</strong>
             </div>
           </div>
-
         </div>
       </section>
-            <!-- ====================================================================
-           VUE 4 : DÉBIT & LATENCE (STYLE ANIMÉ DASHBOARD V35)
+
+      <!-- ====================================================================
+           VUE 4 : DÉBIT & LATENCE
            ==================================================================== -->
       <section id="view-network" class="view-section hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
@@ -1541,7 +1564,6 @@
         </div>
 
         <div class="net-bento-top">
-          <!-- Colonne gauche : 3 cartes KPI animées + grand graphique d'ondes -->
           <div class="net-left-col">
             <div class="net-kpi-3">
               <div class="net-kpi-card v35-stagger" style="--stagger:1;">
@@ -1572,7 +1594,6 @@
               </div>
             </div>
 
-            <!-- Grand graphe d'ondes façon V35 -->
             <div class="net-wave-card v35-stagger" style="--stagger:4;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
                 <div>
@@ -1599,7 +1620,6 @@
             </div>
           </div>
 
-          <!-- Panneau latéral droit (inspiré de la carte sombre V35 avec jauge donut) -->
           <div class="net-side-monitor v35-stagger" style="--stagger:5;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div>
@@ -1632,7 +1652,6 @@
           </div>
         </div>
 
-        <!-- 3 cartes inférieures façon V35 (maillons réseau + mini anneaux) -->
         <div class="net-nodes-3">
           <div class="net-node-card v35-stagger" style="--stagger:6;">
             <div>
@@ -1668,7 +1687,6 @@
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
@@ -1694,7 +1712,8 @@
       </div>
     </div>
   </div>
-    <div id="modal-sd" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modal-sd')">
+
+  <div id="modal-sd" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modal-sd')">
     <div class="modal-dialog" style="max-width: 580px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <div>
@@ -1720,7 +1739,7 @@
       </div>
 
       <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">
-        Contenu de <code>/home/pi</code> (clic pour télécharger un fichier) :
+        Contenu de <code>/home/pi</code> :
       </div>
       <div id="sd-modal-files" style="max-height:230px;overflow-y:auto;background:rgba(6,9,19,0.82);border:1px solid var(--border-subtle);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;">
         <div style="color:var(--text-secondary);padding:12px;text-align:center;">Chargement...</div>
@@ -1734,7 +1753,7 @@
     const DEFAULT_API = "https://raspberrypi.tail73c64a.ts.net";
 
     const state = {
-      pin: localStorage.getItem('picloud_pin') || '2026',
+      token: sessionStorage.getItem('picloud_token') || '',
       pinEntry: '',
       activeTab: 'cloud',
       activeDrive: 'main',
@@ -1745,8 +1764,30 @@
       ramSeries: []
     };
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function getApiBase() {
       return (localStorage.getItem('picloud_host') || DEFAULT_API).replace(/\/+$/, '');
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (state.token) {
+        headers.set('Authorization', `Bearer ${state.token}`);
+      }
+      const res = await fetch(`${getApiBase()}${endpoint}`, { ...options, headers });
+      if (res.status === 401) {
+        lockSession('Session expirée, reconnecte-toi');
+        throw new Error('Unauthorized');
+      }
+      return res;
     }
 
     function formatSize(bytes) {
@@ -1763,11 +1804,41 @@
     }
 
     /* ==========================================================================
-       1. LOCK SCREEN
+       1. LOCK SCREEN & VÉRIFICATION DISQUES AVANT CONNEXION
        ========================================================================== */
-  const pinTextInput = document.getElementById('pin-text-input');
+    const pinTextInput = document.getElementById('pin-text-input');
     document.getElementById('lock-host-input').value = getApiBase();
     document.getElementById('set-local-ip').value = getApiBase();
+
+    async function checkDiskAuthState() {
+      const banner = document.getElementById('disk-auth-banner');
+      const txt = document.getElementById('disk-auth-text');
+      const host = document.getElementById('lock-host-input').value.trim().replace(/\/+$/, '');
+      if (host) localStorage.setItem('picloud_host', host);
+
+      banner.className = 'disk-auth-banner';
+      txt.textContent = 'Vérification des disques sur le Pi...';
+
+      try {
+        const res = await fetch(`${getApiBase()}/api/auth/info`, { cache: 'no-store' });
+        if (!res.ok) throw new Error();
+        const info = await res.json();
+
+        if (info.disk_secret_active) {
+          banner.className = 'disk-auth-banner disk-ok';
+          txt.textContent = '🟢 Disques montés : utilise le Code Disque';
+        } else if (info.main_mounted || info.backup_mounted) {
+          banner.className = 'disk-auth-banner disk-fallback';
+          txt.textContent = '🟡 Disques sans fichier secret : Code Secours actif';
+        } else {
+          banner.className = 'disk-auth-banner disk-fallback';
+          txt.textContent = '🟠 Aucun disque monté : Code Secours actif';
+        }
+      } catch (e) {
+        banner.className = 'disk-auth-banner disk-offline';
+        txt.textContent = '🔴 Raspberry Pi injoignable (vérifie Tailscale)';
+      }
+    }
 
     function updatePinUI() {
       const dots = document.querySelectorAll('#pin-dots-bar .pin-dot');
@@ -1776,10 +1847,9 @@
     }
 
     function appendPin(d) {
-      if (state.pinEntry.length >= 4) return;
+      if (state.pinEntry.length >= 6) return;
       state.pinEntry += d;
       updatePinUI();
-      if (state.pinEntry.length === 4) setTimeout(submitUnlock, 120);
     }
 
     function popPin() { state.pinEntry = state.pinEntry.slice(0, -1); updatePinUI(); }
@@ -1807,16 +1877,41 @@
     function setTargetHost(url) {
       document.getElementById('lock-host-input').value = url;
       localStorage.setItem('picloud_host', url);
+      checkDiskAuthState();
     }
 
-    function submitUnlock() {
+    async function submitUnlock() {
+      if (state.pinEntry.length < 4) {
+        document.getElementById('lock-error-msg').textContent = 'Entre 4 à 6 chiffres';
+        return;
+      }
+
       const host = document.getElementById('lock-host-input').value.trim();
       if (host) {
         localStorage.setItem('picloud_host', host);
         document.getElementById('sb-status-host').textContent = host.replace(/^https?:\/\//, '');
       }
-      if (state.pinEntry === state.pin) {
+
+      const btn = document.getElementById('unlock-btn');
+      btn.disabled = true;
+      btn.textContent = 'Vérification...';
+
+      try {
+        const res = await fetch(`${getApiBase()}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: state.pinEntry })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.token) {
+          throw new Error(data.detail || 'Code incorrect');
+        }
+
+        state.token = data.token;
+        sessionStorage.setItem('picloud_token', data.token);
         document.getElementById('lock-error-msg').textContent = '';
+
         const ls = document.getElementById('lock-screen');
         ls.classList.add('unlocking');
         setTimeout(() => {
@@ -1824,22 +1919,28 @@
           document.getElementById('workspace').classList.remove('hidden');
           refreshAll();
         }, 240);
-      } else {
-        document.getElementById('lock-error-msg').textContent = 'PIN incorrect';
+      } catch (err) {
+        document.getElementById('lock-error-msg').textContent = err.message || 'Code incorrect';
         const panel = document.getElementById('lock-panel');
         panel.classList.remove('shake');
         void panel.offsetWidth;
         panel.classList.add('shake');
         resetPin();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Accéder au Dashboard Cloud →';
       }
     }
 
-    function lockSession() {
+    function lockSession(reason = '') {
+      state.token = '';
+      sessionStorage.removeItem('picloud_token');
       resetPin();
+      document.getElementById('lock-error-msg').textContent = reason;
       const ls = document.getElementById('lock-screen');
       ls.classList.remove('hidden', 'unlocking');
       document.getElementById('workspace').classList.add('hidden');
-      setTimeout(() => pinTextInput.focus(), 80);
+      checkDiskAuthState();
     }
 
     /* ==========================================================================
@@ -1878,7 +1979,7 @@
     });
 
     /* ==========================================================================
-       3. TÉLÉMÉTRIE & DISQUES EN DIRECT (AFFICHAGE "--" SI ABSENT)
+       3. TÉLÉMÉTRIE & DISQUES EN DIRECT
        ========================================================================== */
     function resetDisconnectedUI() {
       state.connected = false;
@@ -1918,7 +2019,7 @@
 
     async function fetchStatus() {
       try {
-        const res = await fetch(`${getApiBase()}/api/status`);
+        const res = await apiFetch('/api/status');
         if (!res.ok) throw new Error();
         const d = await res.json();
 
@@ -1937,7 +2038,6 @@
         document.getElementById('top-temp-badge').textContent = temp !== null ? `SoC : ${temp} °C` : 'SoC : --';
         document.getElementById('top-ram-badge').textContent = ramPct !== null ? `RAM : ${ramPct}%` : 'RAM : --';
 
-        // Disque Principal (1,5 To)
         if (d.main_disk && d.main_disk.mounted) {
           const pct = d.main_disk.total_gb ? Math.round((d.main_disk.used_gb / d.main_disk.total_gb) * 100) : 0;
           document.getElementById('bar-main').style.width = `${pct}%`;
@@ -1949,7 +2049,6 @@
           document.getElementById('meta-main-free').textContent = 'HDD non monté (en attente)';
         }
 
-        // Disque Backup (320 Go)
         if (d.backup_disk && d.backup_disk.mounted) {
           const pct = d.backup_disk.total_gb ? Math.round((d.backup_disk.used_gb / d.backup_disk.total_gb) * 100) : 0;
           document.getElementById('bar-backup').style.width = `${pct}%`;
@@ -1961,7 +2060,6 @@
           document.getElementById('meta-backup-free').textContent = 'HDD non monté (en attente)';
         }
 
-        // Onglet Statistiques
         document.getElementById('stat-cpu').textContent = cpu !== null ? `${cpu}%` : '--';
         document.getElementById('stat-temp').textContent = temp !== null ? `${temp}°C` : '--';
         document.getElementById('stat-temp-badge').textContent = temp !== null ? (temp > 70 ? 'Chaud' : 'Normal') : '--';
@@ -1975,7 +2073,6 @@
         document.getElementById('stat-net-badge').style.color = 'var(--accent-emerald)';
         document.getElementById('stat-uptime').textContent = d.uptime ? `Uptime : ${d.uptime}` : 'Uptime : Actif';
 
-        // Donut 2 disques
         const mMounted = d.main_disk && d.main_disk.mounted;
         const bMounted = d.backup_disk && d.backup_disk.mounted;
         document.getElementById('donut-main-txt').textContent = mMounted ? `${d.main_disk.used_gb} / ${d.main_disk.total_gb} Go` : '-- (non monté)';
@@ -2001,20 +2098,20 @@
           document.getElementById('donut-main').setAttribute('stroke-dasharray', '0 289');
           document.getElementById('donut-backup').setAttribute('stroke-dasharray', '0 289');
         }
-          if (d.sd_disk) {
-           document.getElementById('set-sd-bar').style.width = `${d.sd_disk.percent || 0}%`;
-           document.getElementById('set-sd-used').textContent = `${d.sd_disk.used_gb} Go utilisés / ${d.sd_disk.total_gb} Go (${d.sd_disk.percent}%)`;
-           document.getElementById('set-sd-free').textContent = `${d.sd_disk.free_gb} Go libres`;
-           document.getElementById('sd-modal-total').textContent = `${d.sd_disk.total_gb} Go`;
-           document.getElementById('sd-modal-used').textContent = `${d.sd_disk.used_gb} Go`;
-           document.getElementById('sd-modal-free').textContent = `${d.sd_disk.free_gb} Go`;
-        }
-           if (d.os_info) document.getElementById('sd-modal-os').textContent = `${d.os_info} • Partition /`;
 
-        // Onglet Paramètres
+        if (d.sd_disk) {
+          document.getElementById('set-sd-bar').style.width = `${d.sd_disk.percent || 0}%`;
+          document.getElementById('set-sd-used').textContent = `${d.sd_disk.used_gb} Go utilisés / ${d.sd_disk.total_gb} Go (${d.sd_disk.percent}%)`;
+          document.getElementById('set-sd-free').textContent = `${d.sd_disk.free_gb} Go libres`;
+          document.getElementById('sd-modal-total').textContent = `${d.sd_disk.total_gb} Go`;
+          document.getElementById('sd-modal-used').textContent = `${d.sd_disk.used_gb} Go`;
+          document.getElementById('sd-modal-free').textContent = `${d.sd_disk.free_gb} Go`;
+        }
+        if (d.os_info) document.getElementById('sd-modal-os').textContent = `${d.os_info} • Partition /`;
+
         document.getElementById('mount-status-list').innerHTML = `
-          • <code>/mnt/cloud_main</code> : <strong>${mMounted ? `Monté (${d.main_disk.total_gb} Go)` : 'En attente du HDD 1,5 To'}</strong><br/>
-          • <code>/mnt/cloud_backup</code> : <strong>${bMounted ? `Monté (${d.backup_disk.total_gb} Go)` : 'En attente du HDD 320 Go'}</strong>
+- <code>/mnt/cloud_main</code> : <strong>${mMounted ? `Monté (${d.main_disk.total_gb} Go)` : 'En attente du HDD 1,5 To'}</strong><br/>
+- <code>/mnt/cloud_backup</code> : <strong>${bMounted ? `Monté (${d.backup_disk.total_gb} Go)` : 'En attente du HDD 320 Go'}</strong>
         `;
 
         if (cpu !== null) {
@@ -2027,7 +2124,7 @@
         }
         if (state.activeTab === 'stats') renderTelemetryCharts();
       } catch (e) {
-        resetDisconnectedUI();
+        if (e.message !== 'Unauthorized') resetDisconnectedUI();
       }
     }
 
@@ -2048,7 +2145,7 @@
     }
 
     /* ==========================================================================
-       4. EXPLORATEUR DE FICHIERS (API RÉELLE)
+       4. EXPLORATEUR DE FICHIERS (PROTÉGÉ XSS & AUTHENTIFIÉ)
        ========================================================================== */
     function selectDrive(key) {
       state.activeDrive = key;
@@ -2066,7 +2163,7 @@
       const relPath = state.path.join('/');
       const tbody = document.getElementById('file-tbody');
       try {
-        const res = await fetch(`${getApiBase()}/api/files?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`);
+        const res = await apiFetch(`/api/files?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`);
         if (!res.ok) throw new Error();
         const data = await res.json();
         state.items = data.items || [];
@@ -2080,9 +2177,9 @@
 
     function renderBreadcrumb(count) {
       const rootName = state.activeDrive === 'main' ? 'Disque Principal (/mnt/cloud_main)' : 'Disque Backup (/mnt/cloud_backup)';
-      let crumbs = `<button type="button" class="crumb-link" onclick="jumpPath(-1)">${rootName}</button>`;
+      let crumbs = `<button type="button" class="crumb-link" onclick="jumpPath(-1)">${escapeHtml(rootName)}</button>`;
       state.path.forEach((seg, i) => {
-        crumbs += `<span>/</span><button type="button" class="crumb-link" onclick="jumpPath(${i})">${seg}</button>`;
+        crumbs += `<span>/</span><button type="button" class="crumb-link" onclick="jumpPath(${i})">${escapeHtml(seg)}</button>`;
       });
       document.getElementById('crumb-bar').innerHTML = `
         <div class="crumb-links-wrap">${crumbs}</div>
@@ -2108,37 +2205,59 @@
         return;
       }
 
-      tbody.innerHTML = list.map(item => {
-        const safeName = item.name.replace(/'/g, "\\'");
+      tbody.innerHTML = '';
+      list.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'data-row';
         const fullRel = [...state.path, item.name].join('/');
-        return `
-          <tr class="data-row">
-            <td>
-              <div class="name-cell" onclick="${item.is_dir ? `enterDir('${safeName}')` : `downloadFile('${fullRel.replace(/'/g, "\\'")}')`}">
-                <span class="type-icon ${item.is_dir ? 'dir' : ''}">${item.is_dir ? '📁' : '📄'}</span>
-                <span class="file-title-txt">${item.name}</span>
-              </div>
-            </td>
-            <td style="color:var(--text-secondary);font-size:12px;">${item.is_dir ? 'Dossier' : 'Fichier'}</td>
-            <td style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">${item.is_dir ? '--' : formatSize(item.size)}</td>
-            <td style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">${formatDate(item.modified)}</td>
-            <td>
-              <div class="row-actions">
-                ${!item.is_dir ? `<button type="button" class="mini-btn" onclick="downloadFile('${fullRel.replace(/'/g, "\\'")}')">Télécharger</button>` : ''}
-                <button type="button" class="mini-btn danger" onclick="deleteItem('${fullRel.replace(/'/g, "\\'")}')">Suppr.</button>
-              </div>
-            </td>
-          </tr>
+
+        tr.innerHTML = `
+          <td>
+            <div class="name-cell">
+              <span class="type-icon ${item.is_dir ? 'dir' : ''}">${item.is_dir ? '📁' : '📄'}</span>
+              <span class="file-title-txt">${escapeHtml(item.name)}</span>
+            </div>
+          </td>
+          <td style="color:var(--text-secondary);font-size:12px;">${item.is_dir ? 'Dossier' : 'Fichier'}</td>
+          <td style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">${item.is_dir ? '--' : formatSize(item.size)}</td>
+          <td style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">${formatDate(item.modified)}</td>
+          <td>
+            <div class="row-actions">
+              ${!item.is_dir ? `<button type="button" class="mini-btn dl-btn">Télécharger</button>` : ''}
+              <button type="button" class="mini-btn danger del-btn">Suppr.</button>
+            </div>
+          </td>
         `;
-      }).join('');
+
+        tr.querySelector('.name-cell').onclick = () => item.is_dir ? enterDir(item.name) : downloadFile(fullRel);
+        const dlBtn = tr.querySelector('.dl-btn');
+        if (dlBtn) dlBtn.onclick = () => downloadFile(fullRel);
+        tr.querySelector('.del-btn').onclick = () => deleteItem(fullRel);
+
+        tbody.appendChild(tr);
+      });
     }
 
     function jumpPath(idx) { state.path = idx < 0 ? [] : state.path.slice(0, idx + 1); loadFiles(); }
     function enterDir(name) { state.path.push(name); loadFiles(); }
     function openSkillsFolder() { state.activeDrive = 'main'; state.path = ['ai_skills']; loadFiles(); }
 
-    function downloadFile(relPath) {
-      window.open(`${getApiBase()}/api/download?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`, '_blank');
+    async function downloadFile(relPath) {
+      try {
+        const res = await apiFetch(`/api/download?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`);
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = relPath.split('/').pop() || 'fichier';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        toast('Erreur lors du téléchargement');
+      }
     }
 
     async function handleUpload(files) {
@@ -2147,7 +2266,7 @@
       for (const file of files) {
         const fd = new FormData();
         fd.append('file', file);
-        await fetch(`${getApiBase()}/api/upload?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`, {
+        await apiFetch(`/api/upload?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`, {
           method: 'POST',
           body: fd
         });
@@ -2158,7 +2277,7 @@
 
     async function deleteItem(relPath) {
       if (!confirm(`Supprimer "${relPath}" ?`)) return;
-      await fetch(`${getApiBase()}/api/files?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`, { method: 'DELETE' });
+      await apiFetch(`/api/files?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`, { method: 'DELETE' });
       toast('Élément supprimé');
       refreshAll();
     }
@@ -2173,7 +2292,7 @@
       const name = document.getElementById('folder-name-input').value.trim().replace(/\s+/g, '_');
       if (!name) return;
       const relPath = [...state.path, name].join('/');
-      await fetch(`${getApiBase()}/api/mkdir?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`, { method: 'POST' });
+      await apiFetch(`/api/mkdir?drive=${encodeURIComponent(state.activeDrive)}&path=${encodeURIComponent(relPath)}`, { method: 'POST' });
       closeModal('modal-folder');
       toast(`Dossier "${name}" créé`);
       loadFiles();
@@ -2203,7 +2322,7 @@
       out.textContent = 'Test en cours...';
       const t0 = performance.now();
       try {
-        const res = await fetch(`${getApiBase()}/api/status`);
+        const res = await apiFetch('/api/status');
         if (!res.ok) throw new Error();
         const dt = Math.max(2, Math.round(performance.now() - t0));
         out.style.color = 'var(--accent-emerald)';
@@ -2214,18 +2333,30 @@
       }
     }
 
-    function changePin() {
+    async function changePin() {
       const p = document.getElementById('set-new-pin').value.replace(/\D/g, '');
-      if (p.length !== 4) { toast('Le code PIN doit contenir 4 chiffres'); return; }
-      state.pin = p;
-      localStorage.setItem('picloud_pin', p);
-      document.getElementById('set-new-pin').value = '';
-      toast(`Nouveau code PIN : ${p}`);
+      if (p.length < 4 || p.length > 6) {
+        toast('Le code doit contenir 4 à 6 chiffres');
+        return;
+      }
+      try {
+        const res = await apiFetch('/api/auth/pin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: p })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Erreur mise à jour');
+        document.getElementById('set-new-pin').value = '';
+        toast(`Code mis à jour sur ${data.updated_disks} disque(s)`);
+      } catch (e) {
+        toast(e.message);
+      }
     }
 
     async function triggerRsync() {
       try {
-        await fetch(`${getApiBase()}/api/sync`, { method: 'POST' });
+        await apiFetch('/api/sync', { method: 'POST' });
         toast('Synchronisation 1,5 To → 320 Go lancée');
         fetchStatus();
       } catch (e) {
@@ -2240,35 +2371,40 @@
         : 'Exécute "sudo poweroff" et démonte proprement les disques durs avant coupure de courant.';
       document.getElementById('pwr-confirm-btn').onclick = async () => {
         closeModal('modal-power');
-        try { await fetch(`${getApiBase()}/api/power?action=${action}`, { method: 'POST' }); } catch (e) {}
+        try { await apiFetch(`/api/power?action=${encodeURIComponent(action)}`, { method: 'POST' }); } catch (e) {}
         toast(`Commande "${action}" envoyée`);
       };
       openModal('modal-power');
     }
- async function openSdModal() {
-   openModal('modal-sd');
-   const box = document.getElementById('sd-modal-files');
-   box.innerHTML = '<div style="color:var(--text-secondary);padding:12px;text-align:center;">Lecture de /home/pi...</div>';
-   try {
-     const res = await fetch(`${getApiBase()}/api/files?drive=sd&path=`);
-     if (!res.ok) throw new Error();
-     const data = await res.json();
-     if (!data.items || !data.items.length) {
-       box.innerHTML = '<div style="color:var(--text-secondary);padding:12px;text-align:center;">Dossier /home/pi vide</div>';
-       return;
-     }
-     box.innerHTML = data.items.map(it => `
-       <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);">
-         <span>${it.is_dir ? '📁' : '📄'} <strong>${it.name}</strong></span>
-         <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);">
-           ${it.is_dir ? 'Dossier' : `${formatSize(it.size)} • <a href="${getApiBase()}/api/download?drive=sd&path=${encodeURIComponent(it.name)}" target="_blank" style="color:var(--accent-sky);text-decoration:none;">Télécharger</a>`}
-         </span>
-       </div>
-     `).join('');
-   } catch (e) {
-     box.innerHTML = '<div style="color:var(--accent-rose);padding:12px;text-align:center;">Impossible de lire /home/pi (vérifie la connexion au Pi)</div>';
-   }
- }
+
+    async function openSdModal() {
+      openModal('modal-sd');
+      const box = document.getElementById('sd-modal-files');
+      box.innerHTML = '<div style="color:var(--text-secondary);padding:12px;text-align:center;">Lecture de /home/pi...</div>';
+      try {
+        const res = await apiFetch('/api/files?drive=sd&path=');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!data.items || !data.items.length) {
+          box.innerHTML = '<div style="color:var(--text-secondary);padding:12px;text-align:center;">Dossier /home/pi vide</div>';
+          return;
+        }
+        box.innerHTML = '';
+        data.items.forEach(it => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);';
+          row.innerHTML = `
+            <span>${it.is_dir ? '📁' : '📄'} <strong>${escapeHtml(it.name)}</strong></span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);">
+              ${it.is_dir ? 'Dossier' : `${formatSize(it.size)}`}
+            </span>
+          `;
+          box.appendChild(row);
+        });
+      } catch (e) {
+        box.innerHTML = '<div style="color:var(--accent-rose);padding:12px;text-align:center;">Impossible de lire /home/pi</div>';
+      }
+    }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
@@ -2281,8 +2417,8 @@
       setTimeout(() => item.remove(), 3200);
     }
 
-        /* ==========================================================================
-       6. MOTEUR DE TEST RÉSEAU & ANIMATIONS V35
+    /* ==========================================================================
+       6. MOTEUR DE TEST RÉSEAU
        ========================================================================== */
     const netHistory = [];
     let netTesting = false;
@@ -2334,7 +2470,7 @@
 
     async function measureSinglePing() {
       const t0 = performance.now();
-      const res = await fetch(`${getApiBase()}/api/net/ping?t=${Date.now()}`, { cache: 'no-store' });
+      const res = await apiFetch(`/api/net/ping?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error();
       return Math.max(1, performance.now() - t0);
     }
@@ -2378,7 +2514,6 @@
       btn.textContent = '⏳ Test en cours...';
 
       try {
-        // 1. Ping & Gigue (6 paquets)
         document.getElementById('net-phase-label').textContent = '1/3 • Latence & Gigue...';
         const pings = [];
         for (let i = 0; i < 6; i++) {
@@ -2395,10 +2530,9 @@
         document.getElementById('net-jitter-val').textContent = `Gigue : ${jitter.toFixed(1)} ms`;
         document.getElementById('net-leg-ping').textContent = `${avgPing.toFixed(1)} ms`;
 
-        // 2. Download Pi -> Client (2 Mo)
         document.getElementById('net-phase-label').textContent = '2/3 • Débit Download...';
         const tDown0 = performance.now();
-        const downRes = await fetch(`${getApiBase()}/api/net/download?size_kb=2048&t=${Date.now()}`, { cache: 'no-store' });
+        const downRes = await apiFetch(`/api/net/download?size_kb=2048&t=${Date.now()}`, { cache: 'no-store' });
         const blob = await downRes.blob();
         const dtDown = Math.max(0.01, (performance.now() - tDown0) / 1000);
         const downMBs = (blob.size / (1024 * 1024)) / dtDown;
@@ -2407,11 +2541,10 @@
         document.getElementById('net-down-mbps').textContent = `${downMbps.toFixed(1)} Mbps`;
         document.getElementById('net-leg-down').textContent = `${downMBs.toFixed(2)} Mo/s`;
 
-        // 3. Upload Client -> Pi (1 Mo)
         document.getElementById('net-phase-label').textContent = '3/3 • Débit Upload...';
         const payload = new Uint8Array(1024 * 1024);
         const tUp0 = performance.now();
-        await fetch(`${getApiBase()}/api/net/upload`, {
+        await apiFetch('/api/net/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/octet-stream' },
           body: payload
@@ -2423,7 +2556,6 @@
         document.getElementById('net-up-mbps').textContent = `${upMbps.toFixed(1)} Mbps`;
         document.getElementById('net-leg-up').textContent = `${upMBs.toFixed(2)} Mo/s`;
 
-        // Score & Donut animé
         const pingScore = Math.max(10, Math.min(100, 100 - (avgPing - 15) * 0.6));
         const speedScore = Math.min(100, ((downMBs + upMBs) / 20) * 100);
         const score = Math.round(pingScore * 0.45 + speedScore * 0.55);
@@ -2458,6 +2590,15 @@
     function refreshAll() {
       fetchStatus();
       loadFiles();
+    }
+
+    // Initialisation au chargement
+    if (state.token) {
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('workspace').classList.remove('hidden');
+      refreshAll();
+    } else {
+      checkDiskAuthState();
     }
 
     setInterval(() => {
